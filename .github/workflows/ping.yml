@@ -1,0 +1,56 @@
+name: Ping Minecraft Server
+
+# Déclenchement :
+#  - toutes les 5 minutes (cron GitHub Actions, meilleur effort : peut glisser de quelques minutes
+#    en cas de forte charge sur l'infra GitHub, c'est normal et sans impact sur les données)
+#  - manuellement depuis l'onglet "Actions" du repo (workflow_dispatch)
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+# Nécessaire pour que le job puisse pousser le commit de mise à jour de stats.json
+permissions:
+  contents: write
+
+# Evite que deux exécutions se chevauchent et créent un conflit de commit
+concurrency:
+  group: ping-minecraft-server
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout du dépôt
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Installation de Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Interroger le serveur et mettre à jour stats.json
+        run: node check.js
+
+      - name: Commit + push si stats.json a changé
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add stats.json
+
+          if git diff --staged --quiet; then
+            echo "Aucun changement dans stats.json, rien à committer."
+          else
+            git commit -m "chore: update stats.json [skip ci]"
+
+            # Petite boucle de retry en cas de push concurrent (rare avec concurrency ci-dessus,
+            # mais utile si un commit manuel a été poussé entre-temps)
+            for i in 1 2 3 4 5; do
+              git pull --rebase origin "${GITHUB_REF_NAME}" && git push && break
+              echo "Push échoué, nouvelle tentative ($i/5)..."
+              sleep 3
+            done
+          fi
