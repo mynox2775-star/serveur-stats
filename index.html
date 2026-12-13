@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Capitainerie — Activité du serveur</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-0:#0b0f14;
+    --bg-1:#111823;
+    --bg-2:#162030;
+    --bg-3:#1c2a3d;
+    --border:#2a3b52;
+    --border-soft:#223349;
+    --accent:#4fd1c5;
+    --accent-soft:#2fa89d;
+    --accent-glow:rgba(79,209,197,.35);
+    --gold:#f2b84b;
+    --text:#e8eef5;
+    --text-dim:#8fa3bd;
+    --green:#4ad66d;
+    --red:#ef5a6f;
+    --shadow:0 10px 28px rgba(0,0,0,.45);
+    --radius:14px;
+    color-scheme: dark;
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    min-height:100vh;
+    padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0);
+    font-family:'Inter', 'Segoe UI', sans-serif;
+    color:var(--text);
+    background:
+      radial-gradient(ellipse 70% 40% at 50% -10%, rgba(79,209,197,.14), transparent 60%),
+      linear-gradient(180deg, #0a0e13 0%, var(--bg-0) 100%);
+    background-attachment:fixed;
+  }
+  .wrap{
+    max-width:1040px;
+    margin:0 auto;
+    padding:28px 18px 60px;
+  }
+
+  header{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    margin-bottom:22px;
+    flex-wrap:wrap;
+  }
+  .server-badge{
+    width:46px;height:46px;
+    border-radius:12px;
+    background:linear-gradient(135deg, var(--accent), var(--accent-soft));
+    display:flex;align-items:center;justify-content:center;
+    font-size:1.4rem;
+    flex-shrink:0;
+    box-shadow:0 0 18px var(--accent-glow);
+  }
+  header h1{
+    font-family:'Chakra Petch', 'Inter', sans-serif;
+    font-size:1.65rem;
+    margin:0;
+    letter-spacing:.3px;
+    color:var(--text);
+    line-height:1.1;
+  }
+  header .sub{
+    font-size:.82rem;
+    color:var(--text-dim);
+    margin-top:2px;
+    font-family:'Consolas','Courier New',monospace;
+  }
+  .status-pill{
+    margin-left:auto;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    padding:7px 14px;
+    border-radius:999px;
+    background:var(--bg-2);
+    border:1px solid var(--border);
+    font-size:.82rem;
+    font-weight:600;
+  }
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--text-dim);}
+  .dot.online{background:var(--green);box-shadow:0 0 10px var(--green);}
+  .dot.offline{background:var(--red);box-shadow:0 0 10px var(--red);}
+  .dot.pending{background:var(--gold);box-shadow:0 0 10px var(--gold);animation:pulse 1.2s infinite;}
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.35;}}
+
+  .cards-row{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(150px,1fr));
+    gap:12px;
+    margin-bottom:22px;
+  }
+  .stat-card{
+    background:linear-gradient(180deg, var(--bg-1), var(--bg-2));
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:14px 16px;
+    box-shadow:var(--shadow);
+  }
+  .stat-card .label{
+    font-size:.68rem;
+    text-transform:uppercase;
+    letter-spacing:1.2px;
+    color:var(--text-dim);
+    margin-bottom:6px;
+  }
+  .stat-card .value{
+    font-family:'Chakra Petch', sans-serif;
+    font-size:1.5rem;
+    font-weight:700;
+    color:var(--text);
+  }
+  .stat-card .value.accent{color:var(--accent);}
+
+  .card{
+    background:linear-gradient(180deg, var(--bg-1), var(--bg-2));
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:20px;
+    margin-bottom:20px;
+  }
+  .card h2{
+    font-size:.72rem;
+    text-transform:uppercase;
+    letter-spacing:1.6px;
+    color:var(--accent);
+    margin:0 0 14px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .card h2::after{
+    content:"";
+    flex:1;
+    height:1px;
+    background:linear-gradient(90deg, var(--border-soft), transparent);
+  }
+
+  table{
+    width:100%;
+    border-collapse:collapse;
+    font-size:.88rem;
+  }
+  thead th{
+    text-align:left;
+    font-size:.68rem;
+    text-transform:uppercase;
+    letter-spacing:1px;
+    color:var(--text-dim);
+    padding:0 10px 10px;
+    border-bottom:1px solid var(--border);
+    font-weight:600;
+  }
+  tbody td{
+    padding:10px;
+    border-bottom:1px solid var(--border-soft);
+    vertical-align:middle;
+  }
+  tbody tr:last-child td{border-bottom:none;}
+  tbody tr:hover{background:rgba(79,209,197,.05);}
+
+  .player-cell{
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .player-cell img{
+    width:40px;height:40px;
+    border-radius:8px;
+    image-rendering:pixelated;
+    background:#04141a;
+    border:1px solid var(--border-soft);
+    flex-shrink:0;
+  }
+  .player-cell .name{
+    font-weight:600;
+    color:var(--text);
+  }
+
+  .pastille{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    padding:4px 10px;
+    border-radius:999px;
+    font-size:.74rem;
+    font-weight:600;
+    white-space:nowrap;
+  }
+  .pastille.online{
+    background:rgba(74,214,109,.12);
+    border:1px solid rgba(74,214,109,.4);
+    color:var(--green);
+  }
+  .pastille.offline{
+    background:rgba(143,163,189,.1);
+    border:1px solid var(--border-soft);
+    color:var(--text-dim);
+  }
+  .pastille .dot{width:7px;height:7px;}
+
+  .time-value{font-family:'Consolas','Courier New',monospace;color:var(--text);}
+
+  .empty-msg{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:8px;
+    padding:36px 10px;
+    color:var(--text-dim);
+    text-align:center;
+    font-size:.88rem;
+  }
+  .empty-msg .glyph{font-size:1.8rem;opacity:.6;}
+
+  .toolbar{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    align-items:center;
+    margin-bottom:22px;
+  }
+  button{
+    cursor:pointer;
+    border:none;
+    border-radius:10px;
+    padding:9px 14px;
+    font-size:.85rem;
+    font-weight:600;
+    font-family:inherit;
+    display:flex;
+    align-items:center;
+    gap:7px;
+    transition:transform .12s ease, box-shadow .12s ease;
+    background:var(--bg-2);
+    color:var(--text);
+    border:1px solid var(--border);
+  }
+  button:hover{border-color:var(--accent);color:var(--accent);}
+  button:active{transform:scale(.96);}
+
+  .skeleton{
+    background:linear-gradient(90deg, var(--bg-2) 25%, var(--bg-3) 50%, var(--bg-2) 75%);
+    background-size:200% 100%;
+    animation:shimmer 1.4s infinite;
+    border-radius:8px;
+    height:18px;
+  }
+  @keyframes shimmer{0%{background-position:200% 0;}100%{background-position:-200% 0;}}
+
+  .error-box{
+    background:rgba(239,90,111,.08);
+    border:1px solid rgba(239,90,111,.4);
+    color:#f3a8b1;
+    border-radius:10px;
+    padding:14px 16px;
+    font-size:.85rem;
+    line-height:1.5;
+  }
+
+  footer{
+    text-align:center;
+    color:var(--text-dim);
+    font-size:.74rem;
+    margin-top:26px;
+    line-height:1.6;
+  }
+  footer code{
+    color:var(--accent);
+    background:var(--bg-2);
+    padding:1px 6px;
+    border-radius:6px;
+  }
+
+  @media (max-width:640px){
+    header{flex-direction:column;align-items:flex-start;}
+    .status-pill{margin-left:0;order:-1;width:100%;justify-content:center;}
+    thead th:nth-child(3), tbody td:nth-child(3){display:none;} /* masque "première vue" sur mobile */
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="server-badge">⛏️</div>
+    <div>
+      <h1>Capitainerie — Activité des joueurs</h1>
+      <div class="sub" id="server-ip">91.197.6.19:22751</div>
+    </div>
+    <div class="status-pill">
+      <span class="dot pending" id="status-dot"></span>
+      <span id="status-text">Connexion…</span>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <button id="refresh-btn">⟳ Actualiser le statut live</button>
+    <span style="font-size:.78rem;color:var(--text-dim);">
+      Historique mis à jour automatiquement toutes les 5 min via GitHub Actions
+    </span>
+  </div>
+
+  <div class="cards-row">
+    <div class="stat-card">
+      <div class="label">Joueurs en ligne</div>
+      <div class="value accent" id="stat-online">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Joueurs suivis</div>
+      <div class="value" id="stat-total-players">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Dernier check</div>
+      <div class="value" id="stat-last-check" style="font-size:.95rem;">—</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Joueurs</h2>
+    <div id="players-content">
+      <div class="skeleton" style="height:60px;margin-bottom:8px;"></div>
+      <div class="skeleton" style="height:60px;margin-bottom:8px;"></div>
+      <div class="skeleton" style="height:60px;"></div>
+    </div>
+  </div>
+
+  <footer>
+    Historique : <code>stats.json</code> (mis à jour par GitHub Actions) ·
+    Statut live : <code>api.mcsrvstat.us</code> ·
+    Dernier chargement : <span id="last-load">—</span>
+  </footer>
+
+</div>
+
+<script>
+/* =========================================================
+   CONFIGURATION
+   ========================================================= */
+const CONFIG = {
+  SERVER_ADDRESS: "91.197.6.19:22751",
+  STATS_FILE: "./stats.json",
+  LIVE_API: "https://api.mcsrvstat.us/3/91.197.6.19:22751",
+  AVATAR_URL: (uuid) => `https://mc-heads.net/avatar/${uuid}/40`,
+  FALLBACK_AVATAR_URL: (name) => `https://mc-heads.net/avatar/MHF_Steve/40`,
+};
+
+const el = {
+  statusDot: document.getElementById('status-dot'),
+  statusText: document.getElementById('status-text'),
+  serverIp: document.getElementById('server-ip'),
+  refreshBtn: document.getElementById('refresh-btn'),
+  statOnline: document.getElementById('stat-online'),
+  statTotalPlayers: document.getElementById('stat-total-players'),
+  statLastCheck: document.getElementById('stat-last-check'),
+  playersContent: document.getElementById('players-content'),
+  lastLoad: document.getElementById('last-load'),
+};
+
+el.serverIp.textContent = CONFIG.SERVER_ADDRESS;
+
+/* =========================================================
+   UTILITAIRES
+   ========================================================= */
+function escapeHtml(str) {
+  return String(str ?? "").replace(/[&<>"']/g, (c) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+  }[c]));
+}
+
+function formatMinutes(totalMinutes) {
+  const m = Math.max(0, Math.round(totalMinutes || 0));
+  const h = Math.floor(m / 60);
+  const rest = m % 60;
+  if (h <= 0) return `${rest}m`;
+  return `${h}h ${String(rest).padStart(2, "0")}m`;
+}
+
+function formatRelative(iso) {
+  if (!iso) return "jamais";
+  const diffMs = Date.now() - new Date(iso).getTime();
+  if (diffMs < 0) return "à l'instant";
+  const sec = Math.floor(diffMs / 1000);
+  if (sec < 60) return "il y a quelques secondes";
+  const min = Math.floor(sec / 60);
+  if (min < 60) return `il y a ${min} min`;
+  const h = Math.floor(min / 60);
+  if (h < 24) return `il y a ${h} h`;
+  const d = Math.floor(h / 24);
+  if (d < 30) return `il y a ${d} j`;
+  const mo = Math.floor(d / 30);
+  return `il y a ${mo} mois`;
+}
+
+function formatAbsolute(iso) {
+  if (!iso) return "—";
+  try {
+    return new Date(iso).toLocaleString('fr-FR', {
+      day: '2-digit', month: '2-digit', year: 'numeric',
+      hour: '2-digit', minute: '2-digit',
+    });
+  } catch {
+    return iso;
+  }
+}
+
+function setStatus(mode, text) {
+  el.statusDot.className = `dot ${mode}`;
+  el.statusText.textContent = text;
+}
+
+/* =========================================================
+   CHARGEMENT DE stats.json (historique persistant)
+   ========================================================= */
+async function loadStatsJson() {
+  try {
+    const res = await fetch(`${CONFIG.STATS_FILE}?t=${Date.now()}`, { cache: 'no-store' });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return await res.json();
+  } catch (err) {
+    return null; // stats.json pas encore généré (premier run du workflow pas encore passé)
+  }
+}
+
+/* =========================================================
+   CHARGEMENT DU STATUT LIVE (mcsrvstat.us)
+   ========================================================= */
+async function loadLiveStatus() {
+  const res = await fetch(CONFIG.LIVE_API, { cache: 'no-store' });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return await res.json();
+}
+
+/* =========================================================
+   RENDU
+   ========================================================= */
+function playerAvatarUrl(uuid) {
+  if (uuid) return CONFIG.AVATAR_URL(uuid.replace(/-/g, ""));
+  return CONFIG.FALLBACK_AVATAR_URL();
+}
+
+function renderPlayers(stats, livePlayerNamesOnline) {
+  const players = stats && stats.players ? Object.values(stats.players) : [];
+
+  if (players.length === 0) {
+    el.playersContent.innerHTML = `
+      <div class="empty-msg">
+        <div class="glyph">🗺️</div>
+        <div>Aucun joueur suivi pour l'instant.</div>
+        <div style="font-size:.78rem;">L'historique se remplit automatiquement dès qu'un joueur se connecte (prochain check sous 5 min).</div>
+      </div>
+    `;
+    return;
+  }
+
+  // En ligne d'abord, puis tri par dernière activité décroissante
+  const sorted = [...players].sort((a, b) => {
+    if (!!a.online !== !!b.online) return a.online ? -1 : 1;
+    return new Date(b.lastSeen || 0) - new Date(a.lastSeen || 0);
+  });
+
+  const rows = sorted.map((p) => {
+    const isOnline = Boolean(p.online);
+    const avatar = playerAvatarUrl(p.uuid);
+    const name = escapeHtml(p.name || "Joueur inconnu");
+    const pastille = isOnline
+      ? `<span class="pastille online"><span class="dot online"></span>En ligne</span>`
+      : `<span class="pastille offline"><span class="dot offline"></span>Vu ${formatRelative(p.lastSeen)}</span>`;
+
+    return `
+      <tr>
+        <td>
+          <div class="player-cell">
+            <img src="${avatar}" alt="${name}" loading="lazy" onerror="this.src='${CONFIG.FALLBACK_AVATAR_URL()}'">
+            <span class="name">${name}</span>
+          </div>
+        </td>
+        <td class="time-value">${formatMinutes(p.totalMinutes)}</td>
+        <td class="time-value" title="${escapeHtml(formatAbsolute(p.firstSeen))}">${formatAbsolute(p.firstSeen)}</td>
+        <td>${pastille}</td>
+      </tr>
+    `;
+  }).join("");
+
+  el.playersContent.innerHTML = `
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>Joueur</th>
+            <th>Temps total</th>
+            <th>Première vue</th>
+            <th>Statut</th>
+          </tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+  `;
+
+  const onlineCount = players.filter((p) => p.online).length;
+  el.statOnline.textContent = onlineCount;
+  el.statTotalPlayers.textContent = players.length;
+}
+
+/* =========================================================
+   CYCLE DE CHARGEMENT COMPLET
+   ========================================================= */
+async function refreshAll() {
+  el.refreshBtn.disabled = true;
+  setStatus('pending', 'Connexion…');
+
+  const [stats, liveResult] = await Promise.all([
+    loadStatsJson(),
+    loadLiveStatus().catch((err) => ({ __error: err.message })),
+  ]);
+
+  // Statut live (priorité à l'API en direct, plus fraîche que stats.json)
+  if (liveResult && !liveResult.__error) {
+    if (liveResult.online) {
+      setStatus('online', 'Serveur en ligne');
+    } else {
+      setStatus('offline', 'Serveur hors ligne');
+    }
+  } else if (stats) {
+    // Repli sur la dernière info connue dans stats.json si l'API live échoue
+    setStatus(stats.serverOnline ? 'online' : 'offline', stats.serverOnline ? 'Serveur en ligne (dernier check)' : 'Serveur hors ligne (dernier check)');
+  } else {
+    setStatus('offline', 'Statut indisponible');
+  }
+
+  if (stats) {
+    el.statLastCheck.textContent = formatRelative(stats.lastCheck);
+    renderPlayers(stats);
+  } else {
+    el.playersContent.innerHTML = `
+      <div class="error-box">
+        ⚠️ Impossible de charger <code>stats.json</code>. Soit le fichier n'a pas encore été généré
+        (le workflow GitHub Actions n'a pas encore tourné une première fois), soit cette page n'est
+        pas servie depuis le même dépôt que <code>stats.json</code>.
+      </div>
+    `;
+    el.statLastCheck.textContent = "—";
+  }
+
+  el.lastLoad.textContent = new Date().toLocaleTimeString('fr-FR');
+  el.refreshBtn.disabled = false;
+}
+
+el.refreshBtn.addEventListener('click', refreshAll);
+
+refreshAll();
+// Rafraîchissement automatique léger toutes les 60 s (statut live + relecture de stats.json)
+setInterval(refreshAll, 60000);
+</script>
+</body>
+</html>
