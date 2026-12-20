@@ -1,8 +1,8 @@
 {
   "server": "91.197.6.19:22751",
-  "lastCheck": "2026-12-20T20:46:52.054Z",
+  "lastCheck": "2026-12-20T23:55:13.446Z",
   "lastOnline": "2026-12-20T20:46:52.054Z",
-  "serverOnline": true,
+  "serverOnline": false,
   "players": {
     "6fc650d7-1188-405e-bcce-911861e0b262": {
       "name": "99yuk",
@@ -18,7 +18,7 @@
       "firstSeen": "2026-12-20T17:47:15.212Z",
       "lastSeen": "2026-12-20T20:46:52.054Z",
       "totalMinutes": 10,
-      "online": true
+      "online": false
     }
   }
 }
