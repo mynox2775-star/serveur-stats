@@ -1,7 +1,7 @@
 {
   "server": "91.197.6.19:22751",
-  "lastCheck": "2026-12-20T17:47:15.212Z",
-  "lastOnline": "2026-12-20T17:47:15.212Z",
+  "lastCheck": "2026-12-20T20:46:52.054Z",
+  "lastOnline": "2026-12-20T20:46:52.054Z",
   "serverOnline": true,
   "players": {
     "6fc650d7-1188-405e-bcce-911861e0b262": {
@@ -10,14 +10,14 @@
       "firstSeen": "2026-12-20T17:47:15.212Z",
       "lastSeen": "2026-12-20T17:47:15.212Z",
       "totalMinutes": 5,
-      "online": true
+      "online": false
     },
     "79944436-baf8-4b34-bf85-676ed0eb60f9": {
       "name": "mynox2744",
       "uuid": "79944436-baf8-4b34-bf85-676ed0eb60f9",
       "firstSeen": "2026-12-20T17:47:15.212Z",
-      "lastSeen": "2026-12-20T17:47:15.212Z",
-      "totalMinutes": 5,
+      "lastSeen": "2026-12-20T20:46:52.054Z",
+      "totalMinutes": 10,
       "online": true
     }
   }
